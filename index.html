@@ -702,7 +702,7 @@ function completeLesson(key, idx, lesson) {
 
 // ============ ИСПЫТАНИЕ ============
 function startChallenge() {
-  const randomReps = Math.floor(Math.random() * 10)+1;
+  const randomReps = Math.floor(Math.random() * 100)+1;
   const earnedXp = randomReps * 2; // Считаем XP: 2 за каждое отжимание
   const lesson = { name: "Испытание", reps: randomReps, xp: earnedXp };
 
