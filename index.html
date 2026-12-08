@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#58cc02">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitnessLingo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>FitnessLingo</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    background: #131f24; color: #fff; padding-bottom: calc(30px + env(safe-area-inset-bottom));
+    user-select: none; overscroll-behavior: none;
+    padding-top: env(safe-area-inset-top);
+  }
+  .header {
+    padding: 14px 16px; background: #1a2b33; position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-around; text-align: center;
+    border-bottom: 2px solid #2a3f4a;
+  }
+  .stat { font-size: 12px; color: #9ab; }
+  .stat b { display: block; font-size: 17px; color: #fff; margin-top: 2px; }
+  .streak b { color: #ff9600; }
+  .xp b { color: #ffd900; }
+  .goal b { color: #58cc02; }
+
+  .progress-bar {
+    height: 8px; background: #2a3f4a; border-radius: 4px; margin: 12px 16px;
+    overflow: hidden;
+  }
+  .progress-bar > div {
+    height: 100%; background: linear-gradient(90deg,#58cc02,#89e219);
+    transition: width .4s; width: 0%;
+  }
+
+  .content { padding: 16px; }
+  h2 { font-size: 18px; margin: 20px 0 12px; color: #aed; }
+
+  .course-card {
+    background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
+    padding: 18px; margin-bottom: 14px; cursor: pointer;
+    transition: transform .1s, border-color .2s;
+  }
+  .course-card:active { transform: scale(.98); border-color: #58cc02; }
+  .course-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .course-top .emoji { font-size: 40px; }
+  .course-top .info { flex: 1; }
+  .course-top .title { font-weight: 800; font-size: 18px; }
+  .course-top .sub { font-size: 13px; color: #9ab; margin-top: 3px; }
+  .course-top .done { font-size: 13px; color: #ffd900; font-weight: 700; }
+  .mini-bar { height: 8px; background: #2a3f4a; border-radius: 4px; overflow: hidden; }
+  .mini-bar > div { height: 100%; background: linear-gradient(90deg,#58cc02,#89e219); transition: width .4s; }
+
+  .course-header {
+    display: flex; align-items: center; gap: 12px; padding: 16px;
+    background: #1a2b33; position: sticky; top: 0; z-index: 10;
+    border-bottom: 2px solid #2a3f4a;
+  }
+  .back-btn {
+    background: #2a3f4a; border: none; color: #fff; font-size: 22px;
+    width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .back-btn:active { background: #3a5060; }
+  .course-header .title { flex: 1; }
+  .course-header .title b { display: block; font-size: 17px; }
+  .course-header .title small { color: #9ab; font-size: 12px; }
+
+  .path { padding: 20px 16px; }
+  .lesson {
+    display: flex; align-items: center; gap: 14px; padding: 14px;
+    border-radius: 16px; margin-bottom: 12px; background: #1e2f37;
+    border: 2px solid #2a3f4a; cursor: pointer; transition: transform .1s;
+  }
+  .lesson:active { transform: scale(.98); }
+  .lesson.locked { opacity: .45; cursor: not-allowed; }
+  .lesson.done { border-color: #58cc02; background: #1a3010; }
+  .lesson.next { border-color: #ffd900; box-shadow: 0 0 16px rgba(255,217,0,.25); }
+  .lesson-badge {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; background: #2a3f4a; color: #9ab;
+  }
+  .lesson.done .lesson-badge { background: #58cc02; color: #fff; }
+  .lesson.next .lesson-badge { background: #ffd900; color: #131f24; }
+  .lesson-info { flex: 1; }
+  .lesson-info .t { font-weight: 700; font-size: 15px; }
+  .lesson-info .s { font-size: 12px; color: #9ab; margin-top: 2px; }
+  .lesson-xp { font-size: 12px; color: #ffd900; font-weight: 700; }
+
+  .btn {
+    display: block; width: 100%; padding: 16px; margin: 12px 0;
+    background: #58cc02; color: #fff; border: none; border-radius: 14px;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 0 #3f9a01;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #3f9a01; }
+  .btn.secondary { background: #1e2f37; border: 2px solid #2a3f4a; box-shadow: none; }
+  .btn.challenge { background: #ff9600; box-shadow: 0 4px 0 #cc7800; }
+
+  .overlay {
+    position: fixed; inset: 0; background: #131f24; z-index: 100;
+    display: none; flex-direction: column; padding: 20px;
+    align-items: center; justify-content: center; text-align: center;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .overlay.active { display: flex; }
+  .big { font-size: 70px; margin-bottom: 8px; }
+  .exercise-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .exercise-sub { color: #9ab; font-size: 15px; margin-bottom: 24px; }
+  .reps-count {
+    font-size: 90px; font-weight: 900; color: #58cc02; line-height: 1;
+    margin-bottom: 6px;
+  }
+  .reps-label { color: #9ab; font-size: 17px; margin-bottom: 30px; }
+  .timer {
+    font-size: 76px; font-weight: 900; color: #ffd900;
+    font-variant-numeric: tabular-nums; margin-bottom: 10px;
+  }
+  .tap-area {
+    width: 180px; height: 180px; border-radius: 50%;
+    background: radial-gradient(#58cc02, #3f9a01);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff;
+    box-shadow: 0 8px 0 #2d6e00, 0 0 40px rgba(88,204,2,.4);
+    cursor: pointer; user-select: none; transition: transform .1s;
+  }
+  .tap-area:active { transform: scale(.95); box-shadow: 0 4px 0 #2d6e00; }
+  .tap-area.done { background: radial-gradient(#ffd900, #ccaa00); box-shadow: 0 8px 0 #997f00; }
+  .success-emoji { font-size: 90px; animation: pop .5s; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .success-xp { font-size: 30px; color: #ffd900; font-weight: 900; margin: 10px 0; }
+  .history-item {
+    padding: 10px 12px; background: #1e2f37; border-radius: 10px;
+    margin-bottom: 8px; font-size: 13px; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .history-item small { color: #9ab; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="stat streak">🔥 Стрик<b id="hStreak">0</b></div>
+  <div class="stat xp">⭐ XP<b id="hXp">0</b></div>
+  <div class="stat goal">🎯 Цель<b id="hGoal">0/50</b></div>
+</div>
+<div class="progress-bar"><div id="goalBar"></div></div>
+
+<div id="coursesScreen">
+  <div class="content">
+    <h2>📚 Выбери курс</h2>
+    <div id="courseList"></div>
+    <button class="btn challenge" onclick="startChallenge()">🎲 Испытание дня</button>
+    <button class="btn secondary" onclick="toggleHistory()">📜 История</button>
+    <div id="historyBlock" style="display:none"></div>
+  </div>
+</div>
+
+<div id="courseScreen" style="display:none">
+  <div class="course-header">
+    <button class="back-btn" onclick="backToCourses()">←</button>
+    <div class="title">
+      <b id="courseTitle"></b>
+      <small id="courseSub"></small>
+    </div>
+  </div>
+  <div class="path" id="lessonList"></div>
+</div>
+
+<div class="overlay" id="exerciseScreen">
+  <div id="exContent"></div>
+  <button class="btn secondary" style="margin-top:24px;max-width:300px" onclick="closeExercise()">Отмена</button>
+</div>
+
+<script>
+// ============ ГЕНЕРАТОР КУРСОВ ============
+function generateCourse(baseName, emoji, unit, isTimer, startReps, endReps, startXp, endXp, count = 50) {
+  const lessons = [];
+  for (let i = 0; i < count; i++) {
+    let reps;
+    if (isTimer) {
+      reps = Math.round(startReps + (endReps - startReps) * Math.pow(i / (count - 1), 1.5));
+      reps = Math.round(reps / 5) * 5;
+    } else {
+      reps = Math.round(startReps + (endReps - startReps) * (i / (count - 1)));
+    }
+    const xp = Math.round(startXp + (endXp - startXp) * (i / (count - 1)));
+
+    let name = `Урок ${i + 1}`;
+    if (i === count - 1) name = "👑 ФИНАЛЬНЫЙ БОСС";
+    else if (i > 0 && (i + 1) % 10 === 0) name = `🔥 Рубеж ${i + 1}`;
+    else if (i === 0) name = "🚀 Старт";
+
+    lessons.push({ name, reps, xp });
+  }
+  return { name: baseName, emoji, unit, isTimer, lessons };
+}
+
+const COURSES = {
+  pushups: generateCourse("Отжимания", "💪", "раз", false, 3, 150, 5, 100),
+  abs: generateCourse("Пресс", "🔥", "раз", false, 5, 200, 5, 100),
+  squats: generateCourse("Приседания", "🦵", "раз", false, 10, 300, 5, 100),
+  pullups: generateCourse("Подтягивания", "🏋️", "раз", false, 1, 30, 10, 150),
+  plank: generateCourse("Планка", "🧘", "сек", true, 15, 600, 5, 120)
+};
+
+const DAILY_GOAL_XP = 50;
+
+// ============ СОСТОЯНИЕ ============
+function defaultState() {
+  return {
+    xp: 0, streak: 0, lastDay: null,
+    todayXp: 0, todayDate: null,
+    progress: { pushups:0, abs:0, squats:0, pullups:0, plank:0 },
+    history: []
+  };
+}
+function load() {
+  const raw = localStorage.getItem("fitnesslingo");
+  if (raw) {
+    try {
+      const s = JSON.parse(raw);
+      if (!s.progress) return defaultState();
+      return Object.assign(defaultState(), s);
+    } catch(e) { return defaultState(); }
+  }
+  return defaultState();
+}
+function save() { localStorage.setItem("fitnesslingo", JSON.stringify(state)); }
+
+// локальная дата, а не UTC — важно для стрика
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function checkNewDay() {
+  const today = todayStr();
+  if (state.todayDate !== today) {
+    state.todayDate = today;
+    state.todayXp = 0;
+    if (state.lastDay) {
+      const last = new Date(state.lastDay + "T00:00:00");
+      const now = new Date(today + "T00:00:00");
+      const delta = Math.round((now - last) / 86400000);
+      if (delta === 1) state.streak++;
+      else if (delta > 1) state.streak = 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastDay = today;
+    save();
+  }
+}
+
+let state = load();
+checkNewDay();
+let currentCourse = null;
+
+// ============ ШАПКА ============
+function renderHeader() {
+  document.getElementById("hStreak").textContent = state.streak;
+  document.getElementById("hXp").textContent = state.xp;
+  document.getElementById("hGoal").textContent = state.todayXp + "/" + DAILY_GOAL_XP;
+  document.getElementById("goalBar").style.width =
+    Math.min(100, state.todayXp / DAILY_GOAL_XP * 100) + "%";
+}
+
+// ============ КУРСЫ ============
+function renderCourses() {
+  renderHeader();
+  const list = document.getElementById("courseList");
+  list.innerHTML = "";
+  for (const [key, c] of Object.entries(COURSES)) {
+    const done = state.progress[key] || 0;
+    const total = c.lessons.length;
+    const pct = Math.round(done / total * 100);
+    const card = document.createElement("div");
+    card.className = "course-card";
+    card.onclick = () => openCourse(key);
+    card.innerHTML = `
+      <div class="course-top">
+        <div class="emoji">${c.emoji}</div>
+        <div class="info">
+          <div class="title">${c.name}</div>
+          <div class="sub">${done}/${total} уроков · ${c.unit}</div>
+        </div>
+        <div class="done">${pct}%</div>
+      </div>
+      <div class="mini-bar"><div style="width:${pct}%"></div></div>
+    `;
+    list.appendChild(card);
+  }
+}
+
+// ============ УРОКИ ============
+function openCourse(key) {
+  currentCourse = key;
+  document.getElementById("coursesScreen").style.display = "none";
+  document.getElementById("courseScreen").style.display = "block";
+  renderCourse();
+}
+function backToCourses() {
+  currentCourse = null;
+  document.getElementById("courseScreen").style.display = "none";
+  document.getElementById("coursesScreen").style.display = "block";
+  renderCourses();
+}
+function renderCourse() {
+  renderHeader();
+  const key = currentCourse;
+  const c = COURSES[key];
+  const done = state.progress[key] || 0;
+  document.getElementById("courseTitle").textContent = c.emoji + " " + c.name;
+  document.getElementById("courseSub").textContent =
+    `${done}/${c.lessons.length} уроков пройдено`;
+
+  const list = document.getElementById("lessonList");
+  list.innerHTML = "";
+  c.lessons.forEach((lesson, i) => {
+    const isDone = i < done;
+    const isNext = i === done;
+    const isLocked = i > done;
+    const div = document.createElement("div");
+    div.className = "lesson" + (isDone ? " done" : isNext ? " next" : isLocked ? " locked" : "");
+    div.innerHTML = `
+      <div class="lesson-badge">${isDone ? "✓" : i+1}</div>
+      <div class="lesson-info">
+        <div class="t">${lesson.name}</div>
+        <div class="s">${lesson.reps} ${c.unit}</div>
+      </div>
+      <div class="lesson-xp">+${lesson.xp} XP</div>
+    `;
+    if (!isLocked) div.onclick = () => startLesson(key, i);
+    list.appendChild(div);
+  });
+}
+
+// ============ ВЫПОЛНЕНИЕ ============
+let timerId = null;
+function closeExercise() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  document.getElementById("exerciseScreen").classList.remove("active");
+}
+
+function startLesson(key, idx) {
+  const c = COURSES[key];
+  const lesson = c.lessons[idx];
+  const screen = document.getElementById("exerciseScreen");
+  const content = document.getElementById("exContent");
+  screen.classList.add("active");
+
+  if (c.isTimer) {
+    content.innerHTML = `
+      <div class="big">${c.emoji}</div>
+      <div class="exercise-title">${lesson.name}</div>
+      <div class="exercise-sub">${c.name} · Урок ${idx+1}</div>
+      <div class="timer" id="timerDisplay">${lesson.reps}</div>
+      <div class="exercise-sub">секунд</div>
+      <button class="btn" id="startTimerBtn" style="max-width:300px">▶ Начать</button>
+    `;
+    document.getElementById("startTimerBtn").onclick = () => {
+      let left = lesson.reps;
+      const display = document.getElementById("timerDisplay");
+      document.getElementById("startTimerBtn").style.display = "none";
+      timerId = setInterval(() => {
+        left--;
+        display.textContent = left;
+        if (navigator.vibrate && left <= 3 && left > 0) navigator.vibrate(50);
+        if (left <= 0) {
+          clearInterval(timerId); timerId = null;
+          if (navigator.vibrate) navigator.vibrate([100,50,100,50,200]);
+          completeLesson(key, idx, lesson);
+        }
+      }, 1000);
+    };
+  } else {
+    content.innerHTML = `
+      <div class="big">${c.emoji}</div>
+      <div class="exercise-title">${lesson.name}</div>
+      <div class="exercise-sub">${c.name} · Урок ${idx+1}</div>
+      <div class="reps-count" id="repsLeft">${lesson.reps}</div>
+      <div class="reps-label">осталось</div>
+      <div class="tap-area" id="tapArea">СДЕЛАЛ</div>
+    `;
+    let left = lesson.reps;
+    const display = document.getElementById("repsLeft");
+    const area = document.getElementById("tapArea");
+    area.onclick = () => {
+      if (left <= 0) return;
+      left--;
+      display.textContent = left;
+      if (navigator.vibrate) navigator.vibrate(30);
+      if (left === 0) {
+        area.textContent = "✅ ГОТОВО";
+        area.classList.add("done");
+        setTimeout(() => completeLesson(key, idx, lesson), 400);
+      }
+    };
+  }
+}
+
+function completeLesson(key, idx, lesson) {
+  if (idx < state.progress[key]) { closeExercise(); return; }
+  const c = COURSES[key];
+  state.xp += lesson.xp;
+  state.todayXp += lesson.xp;
+  state.progress[key] = idx + 1;
+  state.history.push({
+    date: todayStr(), exercise: c.name,
+    lesson: lesson.name, reps: lesson.reps, xp: lesson.xp
+  });
+  save();
+
+  const content = document.getElementById("exContent");
+  const isCourseDone = state.progress[key] >= c.lessons.length;
+  content.innerHTML = `
+    <div class="success-emoji">🎉</div>
+    <div class="exercise-title">Урок пройден!</div>
+    <div class="success-xp">+${lesson.xp} XP</div>
+    <div class="exercise-sub">${isCourseDone
+      ? `🏆 Курс «${c.name}» полностью пройден!`
+      : `Открыт урок ${state.progress[key]+1}: ${c.lessons[state.progress[key]].name}`}</div>
+    <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourse()">Продолжить</button>
+  `;
+}
+
+// ============ ИСПЫТАНИЕ ============
+let challengeActive = false;
+function startChallenge() {
+  challengeActive = true;
+  const randomReps = Math.floor(Math.random() * 100) + 1;
+  const lesson = { name: "Испытание", reps: randomReps, xp: 15 };
+
+  const screen = document.getElementById("exerciseScreen");
+  const content = document.getElementById("exContent");
+  screen.classList.add("active");
+
+  content.innerHTML = `
+    <div class="big">🎲</div>
+    <div class="exercise-title">Отжимания · Испытание</div>
+    <div class="exercise-sub">Случайная проверка · +15 XP бонус</div>
+    <div class="reps-count" id="repsLeft">${lesson.reps}</div>
+    <div class="reps-label">осталось</div>
+    <div class="tap-area" id="tapArea">СДЕЛАЛ</div>
+  `;
+  let left = lesson.reps;
+  const display = document.getElementById("repsLeft");
+  const area = document.getElementById("tapArea");
+  area.onclick = () => {
+    if (left <= 0) return;
+    left--;
+    display.textContent = left;
+    if (navigator.vibrate) navigator.vibrate(30);
+    if (left === 0) {
+      area.textContent = "✅";
+      area.classList.add("done");
+      setTimeout(() => completeChallenge(lesson), 400);
+    }
+  };
+}
+
+function completeChallenge(lesson) {
+  challengeActive = false;
+  state.xp += 15;
+  state.todayXp += 15;
+  state.history.push({
+    date: todayStr(), exercise: "Испытание: Отжимания",
+    lesson: "-", reps: lesson.reps, xp: 15
+  });
+  save();
+  const content = document.getElementById("exContent");
+  content.innerHTML = `
+    <div class="success-emoji">🎲</div>
+    <div class="exercise-title">Испытание пройдено!</div>
+    <div class="success-xp">+15 XP</div>
+    <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourses()">Продолжить</button>
+  `;
+}
+
+// ============ ИСТОРИЯ ============
+function toggleHistory() {
+  const block = document.getElementById("historyBlock");
+  if (block.style.display === "none") {
+    block.style.display = "block";
+    block.innerHTML = state.history.length
+      ? state.history.slice(-15).reverse().map(h =>
+          `<div class="history-item">
+            <span>${h.exercise} · ${h.lesson || ""} · ${h.reps}</span>
+            <small>${h.date} · +${h.xp} XP</small>
+          </div>`).join("")
+      : '<div class="history-item">Пока пусто. Начни тренироваться!</div>';
+  } else {
+    block.style.display = "none";
+  }
+}
+
+// ============ СТАРТ ============
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () =>
+    navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+renderCourses();
+</script>
+</body>
+</html>

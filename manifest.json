@@ -1,0 +1,16 @@
+{
+  "name": "FitnessLingo",
+  "short_name": "FitnessLingo",
+  "description": "Фитнес-тренировки в формате Duolingo: стрик, XP, 5 курсов по 50 уроков.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#131f24",
+  "theme_color": "#58cc02",
+  "lang": "ru",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
