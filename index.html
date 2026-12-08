@@ -27,6 +27,10 @@
   }
   .stat { font-size: 11px; color: #9ab; display: flex; flex-direction: column; align-items: center; }
   .stat b { font-size: 16px; color: #fff; margin-top: 2px; }
+  
+  /* Кликабельный стрик */
+  .stat.clickable { cursor: pointer; transition: transform 0.1s; }
+  .stat.clickable:active { transform: scale(0.9); }
   .streak b { color: #ff9600; }
   .xp b { color: #ffd900; }
   .goal b { color: #58cc02; }
@@ -38,19 +42,6 @@
   .content { padding: 16px; }
   h2 { font-size: 18px; margin: 20px 0 12px; color: #aed; }
 
-  /* Карта активности */
-  .activity-map {
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px;
-  }
-  .day-box {
-    aspect-ratio: 1; background: #1e2f37; border-radius: 6px; display: flex; align-items: center; justify-content: center;
-    font-size: 10px; color: #4a6a7a; border: 1px solid #2a3f4a;
-  }
-  .day-box.active-1 { background: #1a3010; border-color: #58cc02; color: #fff; }
-  .day-box.active-2 { background: #2d6e00; border-color: #58cc02; color: #fff; }
-  .day-box.active-3 { background: #58cc02; border-color: #89e219; color: #fff; font-weight: bold;}
-  .day-box.today { border: 2px solid #ffd900; box-shadow: 0 0 5px rgba(255,217,0,0.5); }
-  
   /* Курсы */
   .course-card {
     background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
@@ -132,6 +123,7 @@
   .reps-count { font-size: 90px; font-weight: 900; color: #58cc02; line-height: 1; margin-bottom: 6px; }
   .reps-label { color: #9ab; font-size: 17px; margin-bottom: 30px; }
   .timer { font-size: 76px; font-weight: 900; color: #ffd900; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+  
   .tap-area {
     width: 180px; height: 180px; border-radius: 50%;
     background: radial-gradient(#58cc02, #3f9a01);
@@ -166,13 +158,30 @@
   }
   .shop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1489c2; }
   .shop-btn:disabled { background: #2a3f4a; color: #666; box-shadow: none; transform: none; cursor: not-allowed; }
+
+  /* Сетка календаря */
+  .calendar-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    width: 100%; max-width: 350px; margin: 0 auto;
+  }
+  .cal-header { font-size: 12px; color: #9ab; text-align: center; margin-bottom: 8px; font-weight: bold; }
+  .cal-day {
+    aspect-ratio: 1; background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #666;
+  }
+  .cal-day.has-xp { border-color: #58cc02; background: #1a3010; color: #fff; }
+  .cal-day.today { border-color: #ffd900; box-shadow: 0 0 10px rgba(255,217,0,0.3); color: #ffd900; }
+  .cal-day .day-xp { font-size: 9px; font-weight: normal; margin-top: 2px; color: #58cc02; }
+  .cal-day.empty { visibility: hidden; border: none; }
 </style>
 </head>
 <body>
 
+<!-- Шапка, где стрик теперь кликабельный -->
 <div class="header">
   <div class="stat level">🛡️ Ур.<b id="hLevel">1</b></div>
-  <div class="stat streak">🔥 Стрик<b id="hStreak">0</b></div>
+  <div class="stat streak clickable" onclick="openCalendar()">🔥 Стрик<b id="hStreak">0</b></div>
   <div class="stat crystals">💎 Крис.<b id="hCrystals">0</b></div>
   <div class="stat xp">⭐ XP<b id="hXp">0</b></div>
 </div>
@@ -181,14 +190,9 @@
 <!-- ЭКРАН СПИСКА КУРСОВ -->
 <div id="coursesScreen">
   <div class="content">
-    <!-- Индикатор заморозки -->
     <div id="freezeStatus" style="font-size:12px; text-align:center; margin-bottom:10px; color:#1cb0f6; display:none;">
       🧊 У вас есть заморозка стрика!
     </div>
-
-    <!-- Карта активности -->
-    <h2 style="margin-top:0;">📅 Твоя активность</h2>
-    <div class="activity-map" id="activityMap"></div>
 
     <h2>📚 Выбери курс</h2>
     <div id="courseList"></div>
@@ -210,6 +214,26 @@
     </div>
   </div>
   <div class="path" id="lessonList"></div>
+</div>
+
+<!-- ОВЕРЛЕЙ: КАЛЕНДАРЬ -->
+<div class="overlay" id="calendarScreen">
+  <div style="width:100%; max-width:400px;">
+    <div class="big">📅</div>
+    <h2 style="text-align:center; margin-top:0;">Календарь активности</h2>
+    
+    <div id="currentMonthStr" style="text-align:center; margin-bottom:15px; font-size:18px; font-weight:bold; color:#aed;"></div>
+    
+    <div class="calendar-grid" id="calendarGrid">
+      <!-- Ячейки генерируются через JS -->
+    </div>
+    
+    <div style="text-align:center; margin-top:20px; font-size:13px; color:#9ab;">
+      <span style="display:inline-block; width:10px; height:10px; background:#1a3010; border:2px solid #58cc02; border-radius:3px; vertical-align:middle; margin-right:5px;"></span> День с тренировкой
+    </div>
+
+    <button class="btn secondary" style="margin-top:24px; max-width:300px; margin-left:auto; margin-right:auto;" onclick="closeCalendar()">Закрыть</button>
+  </div>
 </div>
 
 <!-- ОВЕРЛЕЙ: ВЫПОЛНЕНИЕ -->
@@ -260,7 +284,6 @@ function generateCourse(baseName, emoji, unit, isTimer, startReps, endReps, star
     let name = `Урок ${i + 1}`;
     let isBoss = false;
     
-    // Каждый 10-й урок - Босс (кроме финального)
     if (i > 0 && (i + 1) % 10 === 0 && i !== count - 1) {
       name = `👑 БОСС ${i + 1}`;
       isBoss = true;
@@ -316,7 +339,6 @@ function todayStr() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// Проверка нового дня, стрика и сгорания заморозки
 function checkNewDay() {
   const today = todayStr();
   if (state.todayDate !== today) {
@@ -406,49 +428,75 @@ function renderHeader() {
   }
 }
 
-// ============ КАРТА АКТИВНОСТИ ============
-function renderActivityMap() {
-  const map = document.getElementById("activityMap");
-  map.innerHTML = "";
+// ============ КАЛЕНДАРЬ ============
+function openCalendar() {
+  document.getElementById("calendarScreen").classList.add("active");
+  renderCalendar();
+}
+function closeCalendar() {
+  document.getElementById("calendarScreen").classList.remove("active");
+}
+
+function renderCalendar() {
+  const grid = document.getElementById("calendarGrid");
+  grid.innerHTML = "";
   
-  const today = new Date();
-  const days = [];
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
   
-  // Собираем статистику за последние 28 дней
-  for (let i = 27; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // Заголовок месяца
+  const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+  document.getElementById("currentMonthStr").textContent = `${monthNames[month]} ${year}`;
+  
+  // Дни недели (Пн-Вс)
+  const daysOfWeek = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  daysOfWeek.forEach(day => {
+    const el = document.createElement("div");
+    el.className = "cal-header";
+    el.textContent = day;
+    grid.appendChild(el);
+  });
+  
+  // Высчитываем первый день месяца (0 = Пн, 6 = Вс)
+  let firstDay = new Date(year, month, 1).getDay();
+  firstDay = firstDay === 0 ? 6 : firstDay - 1;
+  
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  
+  // Пустые ячейки перед первым днем
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement("div");
+    el.className = "cal-day empty";
+    grid.appendChild(el);
+  }
+  
+  // Дни месяца
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${String(month+1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     
-    // Считаем, сколько XP было набрано в этот день
     const dayXp = state.history
       .filter(h => h.date === dateStr)
       .reduce((sum, h) => sum + h.xp, 0);
       
-    days.push({ dateStr, xp: dayXp, isToday: i === 0 });
-  }
-  
-  days.forEach(day => {
-    const box = document.createElement("div");
-    box.className = "day-box";
-    if (day.isToday) box.classList.add("today");
+    const el = document.createElement("div");
+    el.className = "cal-day";
     
-    if (day.xp > 0) {
-      if (day.xp >= 100) box.classList.add("active-3");
-      else if (day.xp >= 50) box.classList.add("active-2");
-      else box.classList.add("active-1");
-      box.textContent = day.xp;
-    } else {
-      box.textContent = "—";
-    }
-    map.appendChild(box);
-  });
+    if (dayXp > 0) el.classList.add("has-xp");
+    if (dateStr === todayStr()) el.classList.add("today");
+    
+    el.innerHTML = `
+      <div>${day}</div>
+      ${dayXp > 0 ? `<div class="day-xp">+${dayXp}</div>` : ""}
+    `;
+    
+    grid.appendChild(el);
+  }
 }
 
 // ============ КУРСЫ ============
 function renderCourses() {
   renderHeader();
-  renderActivityMap();
   
   const list = document.getElementById("courseList");
   list.innerHTML = "";
@@ -613,15 +661,13 @@ function completeLesson(key, idx, lesson) {
   if (idx < state.progress[key]) { closeExercise(); return; }
   const c = COURSES[key];
   
-  // Начисление XP
   state.xp += lesson.xp;
   state.todayXp += lesson.xp;
   state.progress[key] = idx + 1;
   
-  // Если это босс, даем кристаллы
   let crystalsEarned = 0;
   if (lesson.isBoss) {
-    crystalsEarned = Math.floor(Math.random() * 11) + 5; // от 5 до 15
+    crystalsEarned = Math.floor(Math.random() * 11) + 5; 
     state.crystals += crystalsEarned;
   }
 
@@ -634,7 +680,6 @@ function completeLesson(key, idx, lesson) {
   const content = document.getElementById("exContent");
   
   if (lesson.isBoss) {
-    // Анимация сундука для босса
     content.innerHTML = `
       <div class="success-emoji" style="font-size: 100px;">🎁</div>
       <div class="exercise-title" style="color: #ffd900">Сундук открыт!</div>
@@ -646,7 +691,6 @@ function completeLesson(key, idx, lesson) {
     `;
     if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
   } else {
-    // Обычный урок
     const isCourseDone = state.progress[key] >= c.lessons.length;
     content.innerHTML = `
       <div class="success-emoji">🎉</div>
@@ -666,7 +710,7 @@ function completeLesson(key, idx, lesson) {
 // ============ ИСПЫТАНИЕ ============
 function startChallenge() {
   const randomReps = Math.floor(Math.random() * 50) + 10;
-  const lesson = { name: "Испытание", reps: randomReps, xp: 15 };
+  const lesson = { name: "Испытание", reps: randomReps, xp: 150 };
 
   const screen = document.getElementById("exerciseScreen");
   const content = document.getElementById("exContent");
@@ -675,7 +719,7 @@ function startChallenge() {
   content.innerHTML = `
     <div class="big">🎲</div>
     <div class="exercise-title">Отжимания · Испытание</div>
-    <div class="exercise-sub">Случайная проверка · +15 XP бонус</div>
+    <div class="exercise-sub">Случайная проверка · +150 XP бонус</div>
     <div class="reps-count" id="repsLeft">${lesson.reps}</div>
     <div class="reps-label">осталось</div>
     <div class="tap-area" id="tapArea">СДЕЛАЛ</div>
@@ -697,7 +741,7 @@ function startChallenge() {
 }
 
 function completeChallenge(lesson) {
-  state.xp += 15;
+  state.xp += 150;
   state.todayXp += 150;
   state.history.push({
     date: todayStr(), exercise: "Испытание: Отжимания",
