@@ -6,46 +6,43 @@
 <meta name="theme-color" content="#58cc02">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FitnessLingo">
+<meta name="apple-mobile-web-app-title" content="SportDuo">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>FitnessLingo</title>
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>SportDuo</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
     margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
     background: #131f24; color: #fff; padding-bottom: calc(30px + env(safe-area-inset-bottom));
-    user-select: none; overscroll-behavior: none;
-    padding-top: env(safe-area-inset-top);
+    user-select: none; overscroll-behavior: none; padding-top: env(safe-area-inset-top);
   }
+  
+  /* Шапка */
   .header {
-    padding: 14px 16px; background: #1a2b33; position: sticky; top: 0; z-index: 10;
+    padding: 10px 8px; background: #1a2b33; position: sticky; top: 0; z-index: 10;
     display: flex; justify-content: space-around; text-align: center;
     border-bottom: 2px solid #2a3f4a;
   }
-  .stat { font-size: 12px; color: #9ab; }
-  .stat b { display: block; font-size: 17px; color: #fff; margin-top: 2px; }
+  .stat { font-size: 11px; color: #9ab; display: flex; flex-direction: column; align-items: center; }
+  .stat b { font-size: 16px; color: #fff; margin-top: 2px; }
   .streak b { color: #ff9600; }
   .xp b { color: #ffd900; }
   .goal b { color: #58cc02; }
+  .crystals b { color: #1cb0f6; }
+  .freeze-icon { font-size: 14px; margin-left: 2px; }
 
-  .progress-bar {
-    height: 8px; background: #2a3f4a; border-radius: 4px; margin: 12px 16px;
-    overflow: hidden;
-  }
-  .progress-bar > div {
-    height: 100%; background: linear-gradient(90deg,#58cc02,#89e219);
-    transition: width .4s; width: 0%;
-  }
+  .progress-bar { height: 8px; background: #2a3f4a; margin: 12px 16px; border-radius: 4px; overflow: hidden; }
+  .progress-bar > div { height: 100%; background: linear-gradient(90deg,#58cc02,#89e219); transition: width .4s; width: 0%; }
 
   .content { padding: 16px; }
   h2 { font-size: 18px; margin: 20px 0 12px; color: #aed; }
 
+  /* Курсы */
   .course-card {
     background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
-    padding: 18px; margin-bottom: 14px; cursor: pointer;
-    transition: transform .1s, border-color .2s;
+    padding: 18px; margin-bottom: 14px; cursor: pointer; transition: transform .1s, border-color .2s;
   }
   .course-card:active { transform: scale(.98); border-color: #58cc02; }
   .course-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
@@ -57,15 +54,14 @@
   .mini-bar { height: 8px; background: #2a3f4a; border-radius: 4px; overflow: hidden; }
   .mini-bar > div { height: 100%; background: linear-gradient(90deg,#58cc02,#89e219); transition: width .4s; }
 
+  /* Экран урока */
   .course-header {
     display: flex; align-items: center; gap: 12px; padding: 16px;
-    background: #1a2b33; position: sticky; top: 0; z-index: 10;
-    border-bottom: 2px solid #2a3f4a;
+    background: #1a2b33; position: sticky; top: 0; z-index: 10; border-bottom: 2px solid #2a3f4a;
   }
   .back-btn {
     background: #2a3f4a; border: none; color: #fff; font-size: 22px;
-    width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    width: 42px; height: 42px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
   }
   .back-btn:active { background: #3a5060; }
   .course-header .title { flex: 1; }
@@ -94,16 +90,19 @@
   .lesson-info .s { font-size: 12px; color: #9ab; margin-top: 2px; }
   .lesson-xp { font-size: 12px; color: #ffd900; font-weight: 700; }
 
+  /* Кнопки */
   .btn {
     display: block; width: 100%; padding: 16px; margin: 12px 0;
     background: #58cc02; color: #fff; border: none; border-radius: 14px;
-    font-size: 16px; font-weight: 700; cursor: pointer;
-    box-shadow: 0 4px 0 #3f9a01;
+    font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #3f9a01;
   }
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #3f9a01; }
   .btn.secondary { background: #1e2f37; border: 2px solid #2a3f4a; box-shadow: none; }
   .btn.challenge { background: #ff9600; box-shadow: 0 4px 0 #cc7800; }
+  .btn.shop { background: #1cb0f6; box-shadow: 0 4px 0 #1489c2; }
+  .btn:disabled { opacity: 0.5; box-shadow: none; transform: none; }
 
+  /* Оверлеи */
   .overlay {
     position: fixed; inset: 0; background: #131f24; z-index: 100;
     display: none; flex-direction: column; padding: 20px;
@@ -114,15 +113,9 @@
   .big { font-size: 70px; margin-bottom: 8px; }
   .exercise-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
   .exercise-sub { color: #9ab; font-size: 15px; margin-bottom: 24px; }
-  .reps-count {
-    font-size: 90px; font-weight: 900; color: #58cc02; line-height: 1;
-    margin-bottom: 6px;
-  }
+  .reps-count { font-size: 90px; font-weight: 900; color: #58cc02; line-height: 1; margin-bottom: 6px; }
   .reps-label { color: #9ab; font-size: 17px; margin-bottom: 30px; }
-  .timer {
-    font-size: 76px; font-weight: 900; color: #ffd900;
-    font-variant-numeric: tabular-nums; margin-bottom: 10px;
-  }
+  .timer { font-size: 76px; font-weight: 900; color: #ffd900; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
   .tap-area {
     width: 180px; height: 180px; border-radius: 50%;
     background: radial-gradient(#58cc02, #3f9a01);
@@ -138,31 +131,56 @@
   .success-xp { font-size: 30px; color: #ffd900; font-weight: 900; margin: 10px 0; }
   .history-item {
     padding: 10px 12px; background: #1e2f37; border-radius: 10px;
-    margin-bottom: 8px; font-size: 13px; display: flex;
-    justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center;
   }
   .history-item small { color: #9ab; }
+
+  /* Магазин */
+  .shop-item {
+    background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
+    padding: 20px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .shop-item-info { display: flex; flex-direction: column; gap: 4px; }
+  .shop-item-title { font-weight: 800; font-size: 16px; }
+  .shop-item-desc { font-size: 12px; color: #9ab; }
+  .shop-btn {
+    background: #1cb0f6; color: #fff; border: none; border-radius: 10px;
+    padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 3px 0 #1489c2;
+  }
+  .shop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1489c2; }
+  .shop-btn:disabled { background: #2a3f4a; color: #666; box-shadow: none; transform: none; cursor: not-allowed; }
 </style>
 </head>
 <body>
 
 <div class="header">
+  <div class="stat level">🛡️ Ур.<b id="hLevel">1</b></div>
   <div class="stat streak">🔥 Стрик<b id="hStreak">0</b></div>
+  <div class="stat crystals">💎 Крис.<b id="hCrystals">0</b></div>
   <div class="stat xp">⭐ XP<b id="hXp">0</b></div>
-  <div class="stat goal">🎯 Цель<b id="hGoal">0/50</b></div>
 </div>
 <div class="progress-bar"><div id="goalBar"></div></div>
 
+<!-- ЭКРАН СПИСКА КУРСОВ -->
 <div id="coursesScreen">
   <div class="content">
+    <!-- Индикатор заморозки -->
+    <div id="freezeStatus" style="font-size:12px; text-align:center; margin-bottom:10px; color:#1cb0f6; display:none;">
+      🧊 У вас есть заморозка стрика!
+    </div>
+
     <h2>📚 Выбери курс</h2>
     <div id="courseList"></div>
+    
     <button class="btn challenge" onclick="startChallenge()">🎲 Испытание дня</button>
+    <button class="btn shop" onclick="openShop()">🛒 Магазин</button>
     <button class="btn secondary" onclick="toggleHistory()">📜 История</button>
     <div id="historyBlock" style="display:none"></div>
   </div>
 </div>
 
+<!-- ЭКРАН УРОКОВ -->
 <div id="courseScreen" style="display:none">
   <div class="course-header">
     <button class="back-btn" onclick="backToCourses()">←</button>
@@ -174,9 +192,35 @@
   <div class="path" id="lessonList"></div>
 </div>
 
+<!-- ОВЕРЛЕЙ: ВЫПОЛНЕНИЕ -->
 <div class="overlay" id="exerciseScreen">
   <div id="exContent"></div>
   <button class="btn secondary" style="margin-top:24px;max-width:300px" onclick="closeExercise()">Отмена</button>
+</div>
+
+<!-- ОВЕРЛЕЙ: МАГАЗИН -->
+<div class="overlay" id="shopScreen">
+  <div style="width:100%; max-width:400px;">
+    <div class="big">🛒</div>
+    <h2 style="text-align:center; margin-top:0;">Магазин</h2>
+    <div style="text-align:center; margin-bottom:20px; font-size:18px;">
+      Ваши кристаллы: <b style="color:#1cb0f6" id="shopCrystals">0</b> 💎
+    </div>
+
+    <div class="shop-item">
+      <div class="shop-item-info">
+        <div class="shop-item-title">🧊 Заморозка стрика</div>
+        <div class="shop-item-desc">Спасает серию дней, если вы пропустите день</div>
+      </div>
+      <button class="shop-btn" id="buyFreezeBtn" onclick="buyFreeze()">10 💎</button>
+    </div>
+    
+    <div style="text-align:center; font-size: 13px; color: #9ab; margin-top:20px;">
+      Кристаллы даются за повышение уровня.
+    </div>
+
+    <button class="btn secondary" style="margin-top:24px; max-width:300px; margin-left:auto; margin-right:auto;" onclick="closeShop()">Закрыть</button>
+  </div>
 </div>
 
 <script>
@@ -197,7 +241,6 @@ function generateCourse(baseName, emoji, unit, isTimer, startReps, endReps, star
     if (i === count - 1) name = "👑 ФИНАЛЬНЫЙ БОСС";
     else if (i > 0 && (i + 1) % 10 === 0) name = `🔥 Рубеж ${i + 1}`;
     else if (i === 0) name = "🚀 Старт";
-
     lessons.push({ name, reps, xp });
   }
   return { name: baseName, emoji, unit, isTimer, lessons };
@@ -218,12 +261,15 @@ function defaultState() {
   return {
     xp: 0, streak: 0, lastDay: null,
     todayXp: 0, todayDate: null,
+    level: 1,
+    crystals: 0,
+    freezes: 0, // Количество заморозок
     progress: { pushups:0, abs:0, squats:0, pullups:0, plank:0 },
     history: []
   };
 }
 function load() {
-  const raw = localStorage.getItem("fitnesslingo");
+  const raw = localStorage.getItem("sportduo");
   if (raw) {
     try {
       const s = JSON.parse(raw);
@@ -233,27 +279,40 @@ function load() {
   }
   return defaultState();
 }
-function save() { localStorage.setItem("fitnesslingo", JSON.stringify(state)); }
+function save() { localStorage.setItem("sportduo", JSON.stringify(state)); }
 
-// локальная дата, а не UTC — важно для стрика
 function todayStr() {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+// Проверка нового дня, стрика и сгорания заморозки
 function checkNewDay() {
   const today = todayStr();
   if (state.todayDate !== today) {
     state.todayDate = today;
     state.todayXp = 0;
+    
     if (state.lastDay) {
       const last = new Date(state.lastDay + "T00:00:00");
       const now = new Date(today + "T00:00:00");
       const delta = Math.round((now - last) / 86400000);
-      if (delta === 1) state.streak++;
-      else if (delta > 1) state.streak = 1;
+      
+      if (delta === 1) {
+        // Заходили вчера - стрик продолжается
+        state.streak++;
+      } else if (delta > 1) {
+        // Пропуск дней
+        if (state.freezes > 0 && delta === 2) {
+          // Если пропущен ровно 1 день и есть заморозка
+          state.freezes--;
+          state.streak++;
+          setTimeout(() => alert("🧊 Ваша заморозка сгорела, чтобы спасти стрик!"), 500);
+        } else {
+          // Стрик сбрасывается
+          state.streak = 1;
+        }
+      }
     } else {
       state.streak = 1;
     }
@@ -266,13 +325,63 @@ let state = load();
 checkNewDay();
 let currentCourse = null;
 
-// ============ ШАПКА ============
+// ============ СИСТЕМА УРОВНЕЙ ============
+// Формула: Уровень 1 = 0 XP. До следующего уровня нужно 100 XP.
+// Каждый следующий уровень требует на 25 XP больше.
+function getXpForLevel(level) {
+  let total = 0;
+  for (let i = 1; i < level; i++) {
+    total += 100 + (i - 1) * 25;
+  }
+  return total;
+}
+
+function updateLevel() {
+  let newLevel = 1;
+  while (state.xp >= getXpForLevel(newLevel + 1)) {
+    newLevel++;
+  }
+  
+  if (newLevel > state.level) {
+    const levelsGained = newLevel - state.level;
+    state.level = newLevel;
+    state.crystals += levelsGained; // +1 кристалл за уровень
+    save();
+    setTimeout(() => {
+      alert(`🛡️ Новый уровень: ${state.level}!\n💎 Вы получили ${levelsGained} кристалл(а)!`);
+    }, 600);
+  }
+}
+
 function renderHeader() {
+  updateLevel();
+  
+  const currentLvlXp = getXpForLevel(state.level);
+  const nextLvlXp = getXpForLevel(state.level + 1);
+  const xpInLevel = state.xp - currentLvlXp;
+  const xpNeeded = nextLvlXp - currentLvlXp;
+  const progressPct = Math.min(100, (xpInLevel / xpNeeded) * 100);
+
+  document.getElementById("hLevel").textContent = state.level;
   document.getElementById("hStreak").textContent = state.streak;
+  document.getElementById("hCrystals").textContent = state.crystals;
   document.getElementById("hXp").textContent = state.xp;
-  document.getElementById("hGoal").textContent = state.todayXp + "/" + DAILY_GOAL_XP;
-  document.getElementById("goalBar").style.width =
-    Math.min(100, state.todayXp / DAILY_GOAL_XP * 100) + "%";
+  document.getElementById("goalBar").style.width = progressPct + "%";
+  
+  // Обновляем экран магазина, если он открыт
+  if (document.getElementById("shopScreen").classList.contains("active")) {
+    document.getElementById("shopCrystals").textContent = state.crystals;
+    document.getElementById("buyFreezeBtn").disabled = state.crystals < 10;
+  }
+
+  // Индикатор заморозки на главном экране
+  const fStatus = document.getElementById("freezeStatus");
+  if (state.freezes > 0) {
+    fStatus.style.display = "block";
+    fStatus.innerHTML = `🧊 У вас есть заморозка (x${state.freezes})! Она спасет стрик, если вы пропустите день.`;
+  } else {
+    fStatus.style.display = "none";
+  }
 }
 
 // ============ КУРСЫ ============
@@ -302,6 +411,24 @@ function renderCourses() {
   }
 }
 
+// ============ МАГАЗИН ============
+function openShop() {
+  document.getElementById("shopScreen").classList.add("active");
+  renderHeader(); // Обновит данные в магазине
+}
+function closeShop() {
+  document.getElementById("shopScreen").classList.remove("active");
+}
+function buyFreeze() {
+  if (state.crystals >= 10) {
+    state.crystals -= 10;
+    state.freezes++;
+    save();
+    renderHeader();
+    if (navigator.vibrate) navigator.vibrate(50);
+  }
+}
+
 // ============ УРОКИ ============
 function openCourse(key) {
   currentCourse = key;
@@ -321,8 +448,7 @@ function renderCourse() {
   const c = COURSES[key];
   const done = state.progress[key] || 0;
   document.getElementById("courseTitle").textContent = c.emoji + " " + c.name;
-  document.getElementById("courseSub").textContent =
-    `${done}/${c.lessons.length} уроков пройдено`;
+  document.getElementById("courseSub").textContent = `${done}/${c.lessons.length} уроков пройдено`;
 
   const list = document.getElementById("lessonList");
   list.innerHTML = "";
@@ -432,13 +558,12 @@ function completeLesson(key, idx, lesson) {
       : `Открыт урок ${state.progress[key]+1}: ${c.lessons[state.progress[key]].name}`}</div>
     <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourse()">Продолжить</button>
   `;
+  renderHeader();
 }
 
 // ============ ИСПЫТАНИЕ ============
-let challengeActive = false;
 function startChallenge() {
-  challengeActive = true;
-  const randomReps = Math.floor(Math.random() * 100) + 1;
+  const randomReps = Math.floor(Math.random() * 50) + 10;
   const lesson = { name: "Испытание", reps: randomReps, xp: 15 };
 
   const screen = document.getElementById("exerciseScreen");
@@ -470,7 +595,6 @@ function startChallenge() {
 }
 
 function completeChallenge(lesson) {
-  challengeActive = false;
   state.xp += 15;
   state.todayXp += 15;
   state.history.push({
@@ -485,6 +609,7 @@ function completeChallenge(lesson) {
     <div class="success-xp">+15 XP</div>
     <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourses()">Продолжить</button>
   `;
+  renderHeader();
 }
 
 // ============ ИСТОРИЯ ============
