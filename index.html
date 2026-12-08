@@ -28,7 +28,6 @@
   .stat { font-size: 11px; color: #9ab; display: flex; flex-direction: column; align-items: center; }
   .stat b { font-size: 16px; color: #fff; margin-top: 2px; }
   
-  /* Кликабельный стрик */
   .stat.clickable { cursor: pointer; transition: transform 0.1s; }
   .stat.clickable:active { transform: scale(0.9); }
   .streak b { color: #ff9600; }
@@ -151,6 +150,14 @@
   .shop-item-info { display: flex; flex-direction: column; gap: 4px; }
   .shop-item-title { font-weight: 800; font-size: 16px; }
   .shop-item-desc { font-size: 12px; color: #9ab; }
+  
+  /* Счетчик в магазине */
+  .shop-item-count {
+    display: inline-block; margin-top: 6px; font-size: 13px; font-weight: bold; color: #1cb0f6;
+    background: rgba(28, 176, 246, 0.15); padding: 4px 8px; border-radius: 8px;
+    width: max-content;
+  }
+  
   .shop-btn {
     background: #1cb0f6; color: #fff; border: none; border-radius: 10px;
     padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
@@ -178,7 +185,6 @@
 </head>
 <body>
 
-<!-- Шапка, где стрик теперь кликабельный -->
 <div class="header">
   <div class="stat level">🛡️ Ур.<b id="hLevel">1</b></div>
   <div class="stat streak clickable" onclick="openCalendar()">🔥 Стрик<b id="hStreak">0</b></div>
@@ -190,11 +196,7 @@
 <!-- ЭКРАН СПИСКА КУРСОВ -->
 <div id="coursesScreen">
   <div class="content">
-    <div id="freezeStatus" style="font-size:12px; text-align:center; margin-bottom:10px; color:#1cb0f6; display:none;">
-      🧊 У вас есть заморозка стрика!
-    </div>
-
-    <h2>📚 Выбери курс</h2>
+    <h2 style="margin-top:0;">📚 Выбери курс</h2>
     <div id="courseList"></div>
     
     <button class="btn challenge" onclick="startChallenge()">🎲 Испытание дня</button>
@@ -255,6 +257,8 @@
       <div class="shop-item-info">
         <div class="shop-item-title">🧊 Заморозка стрика</div>
         <div class="shop-item-desc">Спасает серию дней, если вы пропустите день</div>
+        <!-- Счетчик заморозок -->
+        <div class="shop-item-count">У вас: <span id="shopFreezes">0</span> шт.</div>
       </div>
       <button class="shop-btn" id="buyFreezeBtn" onclick="buyFreeze()">10 💎</button>
     </div>
@@ -414,17 +418,11 @@ function renderHeader() {
   document.getElementById("hXp").textContent = state.xp;
   document.getElementById("goalBar").style.width = progressPct + "%";
   
+  // Обновляем счетчик в магазине
   if (document.getElementById("shopScreen").classList.contains("active")) {
     document.getElementById("shopCrystals").textContent = state.crystals;
+    document.getElementById("shopFreezes").textContent = state.freezes;
     document.getElementById("buyFreezeBtn").disabled = state.crystals < 10;
-  }
-
-  const fStatus = document.getElementById("freezeStatus");
-  if (state.freezes > 0) {
-    fStatus.style.display = "block";
-    fStatus.innerHTML = `🧊 У вас есть заморозка (x${state.freezes})! Она спасет стрик, если вы пропустите день.`;
-  } else {
-    fStatus.style.display = "none";
   }
 }
 
@@ -445,11 +443,9 @@ function renderCalendar() {
   const year = now.getFullYear();
   const month = now.getMonth();
   
-  // Заголовок месяца
   const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
   document.getElementById("currentMonthStr").textContent = `${monthNames[month]} ${year}`;
   
-  // Дни недели (Пн-Вс)
   const daysOfWeek = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   daysOfWeek.forEach(day => {
     const el = document.createElement("div");
@@ -458,20 +454,17 @@ function renderCalendar() {
     grid.appendChild(el);
   });
   
-  // Высчитываем первый день месяца (0 = Пн, 6 = Вс)
   let firstDay = new Date(year, month, 1).getDay();
   firstDay = firstDay === 0 ? 6 : firstDay - 1;
   
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   
-  // Пустые ячейки перед первым днем
   for (let i = 0; i < firstDay; i++) {
     const el = document.createElement("div");
     el.className = "cal-day empty";
     grid.appendChild(el);
   }
   
-  // Дни месяца
   for (let day = 1; day <= daysInMonth; day++) {
     const dateStr = `${year}-${String(month+1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     
@@ -535,7 +528,7 @@ function buyFreeze() {
     state.crystals -= 10;
     state.freezes++;
     save();
-    renderHeader();
+    renderHeader(); // Обновит и кристаллы, и счетчик заморозок
     if (navigator.vibrate) navigator.vibrate(50);
   }
 }
@@ -710,7 +703,7 @@ function completeLesson(key, idx, lesson) {
 // ============ ИСПЫТАНИЕ ============
 function startChallenge() {
   const randomReps = Math.floor(Math.random() * 50) + 10;
-  const lesson = { name: "Испытание", reps: randomReps, xp: 150 };
+  const lesson = { name: "Испытание", reps: randomReps, xp: 1500 };
 
   const screen = document.getElementById("exerciseScreen");
   const content = document.getElementById("exContent");
@@ -719,7 +712,7 @@ function startChallenge() {
   content.innerHTML = `
     <div class="big">🎲</div>
     <div class="exercise-title">Отжимания · Испытание</div>
-    <div class="exercise-sub">Случайная проверка · +150 XP бонус</div>
+    <div class="exercise-sub">Случайная проверка · +1500 XP бонус</div>
     <div class="reps-count" id="repsLeft">${lesson.reps}</div>
     <div class="reps-label">осталось</div>
     <div class="tap-area" id="tapArea">СДЕЛАЛ</div>
@@ -741,18 +734,18 @@ function startChallenge() {
 }
 
 function completeChallenge(lesson) {
-  state.xp += 150;
-  state.todayXp += 150;
+  state.xp += 1500;
+  state.todayXp += 1500;
   state.history.push({
     date: todayStr(), exercise: "Испытание: Отжимания",
-    lesson: "-", reps: lesson.reps, xp: 150
+    lesson: "-", reps: lesson.reps, xp: 1500
   });
   save();
   const content = document.getElementById("exContent");
   content.innerHTML = `
     <div class="success-emoji">🎲</div>
     <div class="exercise-title">Испытание пройдено!</div>
-    <div class="success-xp">+15 XP</div>
+    <div class="success-xp">+1500 XP</div>
     <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourses()">Продолжить</button>
   `;
   renderHeader();
