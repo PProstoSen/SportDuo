@@ -702,8 +702,9 @@ function completeLesson(key, idx, lesson) {
 
 // ============ ИСПЫТАНИЕ ============
 function startChallenge() {
-  const randomReps = Math.floor(Math.random() * 50) + 10;
-  const lesson = { name: "Испытание", reps: randomReps, xp: 1500 };
+  const randomReps = Math.floor(Math.random() * 10)+1;
+  const earnedXp = randomReps * 2; // Считаем XP: 2 за каждое отжимание
+  const lesson = { name: "Испытание", reps: randomReps, xp: earnedXp };
 
   const screen = document.getElementById("exerciseScreen");
   const content = document.getElementById("exContent");
@@ -712,7 +713,7 @@ function startChallenge() {
   content.innerHTML = `
     <div class="big">🎲</div>
     <div class="exercise-title">Отжимания · Испытание</div>
-    <div class="exercise-sub">Случайная проверка · +1500 XP бонус</div>
+    <div class="exercise-sub">Случайная проверка · +${earnedXp} XP бонус</div>
     <div class="reps-count" id="repsLeft">${lesson.reps}</div>
     <div class="reps-label">осталось</div>
     <div class="tap-area" id="tapArea">СДЕЛАЛ</div>
@@ -734,18 +735,18 @@ function startChallenge() {
 }
 
 function completeChallenge(lesson) {
-  state.xp += 1500;
-  state.todayXp += 1500;
+  state.xp += lesson.xp; // Берем посчитанный XP
+  state.todayXp += lesson.xp;
   state.history.push({
     date: todayStr(), exercise: "Испытание: Отжимания",
-    lesson: "-", reps: lesson.reps, xp: 1500
+    lesson: "-", reps: lesson.reps, xp: lesson.xp
   });
   save();
   const content = document.getElementById("exContent");
   content.innerHTML = `
     <div class="success-emoji">🎲</div>
     <div class="exercise-title">Испытание пройдено!</div>
-    <div class="success-xp">+1500 XP</div>
+    <div class="success-xp">+${lesson.xp} XP</div>
     <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourses()">Продолжить</button>
   `;
   renderHeader();
