@@ -41,6 +41,32 @@
   .content { padding: 16px; }
   h2 { font-size: 18px; margin: 20px 0 12px; color: #aed; }
 
+  /* Профиль */
+  .profile-card {
+    background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
+    padding: 20px; text-align: center; margin-bottom: 20px;
+  }
+  .profile-avatar { font-size: 70px; margin-bottom: 10px; line-height: 1; }
+  .profile-name { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
+  .profile-stats { color: #9ab; font-size: 14px; margin-bottom: 15px; }
+  
+  /* Настройки профиля */
+  .avatar-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 15px 0;
+  }
+  .avatar-option {
+    font-size: 28px; text-align: center; padding: 10px; border-radius: 10px;
+    background: #2a3f4a; cursor: pointer; transition: background 0.2s;
+  }
+  .avatar-option:active { background: #3a5060; }
+  .avatar-option.selected { background: #58cc02; }
+  
+  .input-name {
+    width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #2a3f4a;
+    background: #131f24; color: #fff; font-size: 16px; outline: none; margin-bottom: 10px;
+  }
+  .input-name:focus { border-color: #58cc02; }
+
   /* Курсы */
   .course-card {
     background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
@@ -96,6 +122,20 @@
   .lesson-xp { font-size: 12px; color: #ffd900; font-weight: 700; }
   .lesson.boss .lesson-xp { color: #1cb0f6; }
 
+  /* Таблица лидеров */
+  .leaderboard-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    background: #1e2f37; border-radius: 12px; margin-bottom: 8px;
+  }
+  .leaderboard-item.you { border: 2px solid #1cb0f6; background: #1a303b; }
+  .lb-rank { font-weight: 900; font-size: 16px; width: 25px; color: #9ab; text-align: center; }
+  .lb-rank.top-1 { color: #ffd900; } .lb-rank.top-2 { color: #ce82ff; } .lb-rank.top-3 { color: #ff9600; }
+  .lb-avatar { font-size: 24px; }
+  .lb-info { flex: 1; }
+  .lb-name { font-weight: bold; font-size: 15px; }
+  .lb-level { font-size: 12px; color: #9ab; }
+  .lb-xp { font-weight: 900; color: #ffd900; }
+
   /* Кнопки */
   .btn {
     display: block; width: 100%; padding: 16px; margin: 12px 0;
@@ -106,6 +146,7 @@
   .btn.secondary { background: #1e2f37; border: 2px solid #2a3f4a; box-shadow: none; }
   .btn.challenge { background: #ff9600; box-shadow: 0 4px 0 #cc7800; }
   .btn.shop { background: #1cb0f6; box-shadow: 0 4px 0 #1489c2; }
+  .btn.profile-btn { background: #ce82ff; box-shadow: 0 4px 0 #a568cc; }
   .btn:disabled { opacity: 0.5; box-shadow: none; transform: none; }
 
   /* Оверлеи */
@@ -151,11 +192,9 @@
   .shop-item-title { font-weight: 800; font-size: 16px; }
   .shop-item-desc { font-size: 12px; color: #9ab; }
   
-  /* Счетчик в магазине */
   .shop-item-count {
     display: inline-block; margin-top: 6px; font-size: 13px; font-weight: bold; color: #1cb0f6;
-    background: rgba(28, 176, 246, 0.15); padding: 4px 8px; border-radius: 8px;
-    width: max-content;
+    background: rgba(28, 176, 246, 0.15); padding: 4px 8px; border-radius: 8px; width: max-content;
   }
   
   .shop-btn {
@@ -200,6 +239,7 @@
     <div id="courseList"></div>
     
     <button class="btn challenge" onclick="startChallenge()">🎲 Испытание дня</button>
+    <button class="btn profile-btn" onclick="openProfile()">👤 Мой профиль</button>
     <button class="btn shop" onclick="openShop()">🛒 Магазин</button>
     <button class="btn secondary" onclick="toggleHistory()">📜 История</button>
     <div id="historyBlock" style="display:none"></div>
@@ -218,20 +258,66 @@
   <div class="path" id="lessonList"></div>
 </div>
 
+<!-- ОВЕРЛЕЙ: ПРОФИЛЬ -->
+<div class="overlay" id="profileScreen">
+  <div style="width:100%; max-width:400px;">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profAvatar">👨‍💻</div>
+      <div class="profile-name" id="profName">Пользователь</div>
+      <div class="profile-stats" id="profStats">Занимается 0 дней</div>
+      <div style="font-size: 18px; font-weight: bold; color: #ffd900; margin-bottom: 15px;">
+        Уровень <span id="profLevel">1</span> • <span id="profXp">0</span> XP
+      </div>
+    </div>
+
+    <button class="btn" onclick="openLeaderboard()" style="background: #ffd900; box-shadow: 0 4px 0 #ccaa00; color:#131f24;">🏆 Рейтинг игроков</button>
+    <button class="btn secondary" onclick="openSettings()">⚙️ Настройки профиля</button>
+    <button class="btn secondary" style="margin-top:24px; max-width:300px; margin-left:auto; margin-right:auto;" onclick="closeProfile()">Закрыть</button>
+  </div>
+</div>
+
+<!-- ОВЕРЛЕЙ: НАСТРОЙКИ ПРОФИЛЯ -->
+<div class="overlay" id="settingsScreen">
+  <div style="width:100%; max-width:400px; background: #1e2f37; padding:20px; border-radius: 20px; border: 2px solid #2a3f4a;">
+    <h2 style="text-align:center; margin-top:0;">Настройки</h2>
+    
+    <div style="margin-bottom: 10px; color: #9ab; font-size: 14px;">Выберите аватар:</div>
+    <div class="avatar-grid" id="avatarGrid">
+      <!-- JS заполнит -->
+    </div>
+
+    <div style="margin-top: 20px; margin-bottom: 10px; color: #9ab; font-size: 14px;">Ваше имя:</div>
+    <input type="text" id="inputName" class="input-name" maxlength="15">
+
+    <button class="btn" style="margin-top: 20px;" onclick="saveSettings()">Сохранить</button>
+    <button class="btn secondary" onclick="closeSettings()">Отмена</button>
+  </div>
+</div>
+
+<!-- ОВЕРЛЕЙ: ТАБЛИЦА ЛИДЕРОВ -->
+<div class="overlay" id="leaderboardScreen">
+  <div style="width:100%; max-width:400px;">
+    <div class="big">🏆</div>
+    <h2 style="text-align:center; margin-top:0;">Зал славы</h2>
+    
+    <div id="leaderboardList" style="max-height: 50vh; overflow-y: auto; margin-bottom: 20px;">
+      <!-- JS заполнит -->
+    </div>
+
+    <button class="btn secondary" style="margin-top:24px; max-width:300px; margin-left:auto; margin-right:auto;" onclick="closeLeaderboard()">Назад</button>
+  </div>
+</div>
+
 <!-- ОВЕРЛЕЙ: КАЛЕНДАРЬ -->
 <div class="overlay" id="calendarScreen">
   <div style="width:100%; max-width:400px;">
     <div class="big">📅</div>
     <h2 style="text-align:center; margin-top:0;">Календарь активности</h2>
-    
     <div id="currentMonthStr" style="text-align:center; margin-bottom:15px; font-size:18px; font-weight:bold; color:#aed;"></div>
-    
     <div class="calendar-grid" id="calendarGrid"></div>
-    
     <div style="text-align:center; margin-top:20px; font-size:13px; color:#9ab;">
       <span style="display:inline-block; width:10px; height:10px; background:#1a3010; border:2px solid #58cc02; border-radius:3px; vertical-align:middle; margin-right:5px;"></span> День с тренировкой
     </div>
-
     <button class="btn secondary" style="margin-top:24px; max-width:300px; margin-left:auto; margin-right:auto;" onclick="closeCalendar()">Закрыть</button>
   </div>
 </div>
@@ -250,7 +336,6 @@
     <div style="text-align:center; margin-bottom:20px; font-size:18px;">
       Ваши кристаллы: <b style="color:#1cb0f6" id="shopCrystals">0</b> 💎
     </div>
-
     <div class="shop-item">
       <div class="shop-item-info">
         <div class="shop-item-title">🧊 Заморозка стрика</div>
@@ -259,11 +344,7 @@
       </div>
       <button class="shop-btn" id="buyFreezeBtn" onclick="buyFreeze()">10 💎</button>
     </div>
-    
-    <div style="text-align:center; font-size: 13px; color: #9ab; margin-top:20px;">
-      Кристаллы даются за повышение уровня и сундуки.
-    </div>
-
+    <div style="text-align:center; font-size: 13px; color: #9ab; margin-top:20px;">Кристаллы даются за повышение уровня и сундуки.</div>
     <button class="btn secondary" style="margin-top:24px; max-width:300px; margin-left:auto; margin-right:auto;" onclick="closeShop()">Закрыть</button>
   </div>
 </div>
@@ -281,20 +362,11 @@ function generateCourse(baseName, emoji, unit, isTimer, startReps, endReps, star
       reps = Math.round(startReps + (endReps - startReps) * (i / (count - 1)));
     }
     const xp = Math.round(startXp + (endXp - startXp) * (i / (count - 1)));
-
     let name = `Урок ${i + 1}`;
     let isBoss = false;
-    
-    if (i > 0 && (i + 1) % 10 === 0 && i !== count - 1) {
-      name = `👑 БОСС ${i + 1}`;
-      isBoss = true;
-    } else if (i === count - 1) {
-      name = "👑 ФИНАЛЬНЫЙ БОСС";
-      isBoss = true;
-    } else if (i === 0) {
-      name = "🚀 Старт";
-    }
-    
+    if (i > 0 && (i + 1) % 10 === 0 && i !== count - 1) { name = `👑 БОСС ${i + 1}`; isBoss = true; }
+    else if (i === count - 1) { name = "👑 ФИНАЛЬНЫЙ БОСС"; isBoss = true; }
+    else if (i === 0) { name = "🚀 Старт"; }
     lessons.push({ name, reps, xp, isBoss });
   }
   return { name: baseName, emoji, unit, isTimer, lessons };
@@ -309,15 +381,28 @@ const COURSES = {
 };
 
 const DAILY_GOAL_XP = 50;
+const AVATARS = ["👨‍💻", "🦸‍♂️", "🥷", "🦍", "🤖", "🦁", "🐺", "🦊", "🐻", "🐯"];
+
+// Случайные боты для рейтинга
+const BOTS = [
+  { name: "Иван", avatar: "🦸‍♂️", xp: 4500 },
+  { name: "Анна", avatar: "🥷", xp: 3800 },
+  { name: "Макс", avatar: "🦍", xp: 3100 },
+  { name: "Елена", avatar: "🦊", xp: 2450 },
+  { name: "Дмитрий", avatar: "🤖", xp: 1900 },
+  { name: "Ольга", avatar: "🦁", xp: 1200 },
+  { name: "Сергей", avatar: "🐺", xp: 800 },
+  { name: "Алиса", avatar: "🐻", xp: 400 },
+  { name: "Павел", avatar: "🐯", xp: 150 }
+];
 
 // ============ СОСТОЯНИЕ ============
 function defaultState() {
   return {
-    xp: 0, streak: 0, lastDay: null,
+    xp: 0, streak: 0, lastDay: null, firstDay: null,
     todayXp: 0, todayDate: null,
-    level: 1,
-    crystals: 0,
-    freezes: 0,
+    level: 1, crystals: 0, freezes: 0,
+    name: "Новичок", avatar: "👨‍💻",
     progress: { pushups:0, abs:0, squats:0, pullups:0, plank:0 },
     history: []
   };
@@ -340,14 +425,12 @@ function todayStr() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// Новая логика подсчета стрика
 function registerWorkoutDay() {
   const today = todayStr();
-  
-  // Если сегодня уже тренировались, стрик не увеличиваем повторно
   if (state.lastDay === today) return;
 
-  // Сбрасываем ежедневную цель на новый день
+  if (!state.firstDay) state.firstDay = today; // Запоминаем первый день
+
   if (state.todayDate !== today) {
     state.todayDate = today;
     state.todayXp = 0;
@@ -408,7 +491,6 @@ function updateLevel() {
 
 function renderHeader() {
   updateLevel();
-  
   const currentLvlXp = getXpForLevel(state.level);
   const nextLvlXp = getXpForLevel(state.level + 1);
   const xpInLevel = state.xp - currentLvlXp;
@@ -426,6 +508,104 @@ function renderHeader() {
     document.getElementById("shopFreezes").textContent = state.freezes;
     document.getElementById("buyFreezeBtn").disabled = state.crystals < 10;
   }
+}
+
+// ============ ПРОФИЛЬ ============
+function openProfile() {
+  document.getElementById("profileScreen").classList.add("active");
+  
+  // Считаем дни с первой тренировки
+  let daysActive = 0;
+  if (state.firstDay) {
+    const first = new Date(state.firstDay + "T00:00:00");
+    const now = new Date();
+    daysActive = Math.max(1, Math.floor((now - first) / 86400000) + 1);
+  }
+
+  document.getElementById("profAvatar").textContent = state.avatar;
+  document.getElementById("profName").textContent = state.name;
+  document.getElementById("profStats").textContent = `Занимается ${daysActive} дней`;
+  document.getElementById("profLevel").textContent = state.level;
+  document.getElementById("profXp").textContent = state.xp;
+}
+
+function closeProfile() {
+  document.getElementById("profileScreen").classList.remove("active");
+}
+
+function openSettings() {
+  document.getElementById("settingsScreen").classList.add("active");
+  document.getElementById("inputName").value = state.name;
+  
+  const grid = document.getElementById("avatarGrid");
+  grid.innerHTML = "";
+  AVATARS.forEach(av => {
+    const el = document.createElement("div");
+    el.className = "avatar-option" + (av === state.avatar ? " selected" : "");
+    el.textContent = av;
+    el.onclick = () => {
+      document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      state.avatar = av; // временно
+    };
+    grid.appendChild(el);
+  });
+}
+
+function closeSettings() {
+  document.getElementById("settingsScreen").classList.remove("active");
+}
+
+function saveSettings() {
+  const newName = document.getElementById("inputName").value.trim();
+  if (newName) {
+    state.name = newName;
+    save();
+    openProfile(); // Обновляем профиль
+    closeSettings();
+  } else {
+    alert("Имя не может быть пустым!");
+  }
+}
+
+// ============ РЕЙТИНГ ============
+function openLeaderboard() {
+  document.getElementById("leaderboardScreen").classList.add("active");
+  const list = document.getElementById("leaderboardList");
+  
+  // Формируем общий список: боты + текущий игрок
+  let allPlayers = [...BOTS];
+  allPlayers.push({ 
+    name: state.name, 
+    avatar: state.avatar, 
+    xp: state.xp, 
+    isPlayer: true 
+  });
+
+  // Сортируем по убыванию XP
+  allPlayers.sort((a, b) => b.xp - a.xp);
+
+  list.innerHTML = allPlayers.map((p, index) => {
+    let rankClass = "";
+    if (index === 0) rankClass = "top-1";
+    else if (index === 1) rankClass = "top-2";
+    else if (index === 2) rankClass = "top-3";
+
+    return `
+      <div class="leaderboard-item ${p.isPlayer ? 'you' : ''}">
+        <div class="lb-rank ${rankClass}">${index + 1}</div>
+        <div class="lb-avatar">${p.avatar}</div>
+        <div class="lb-info">
+          <div class="lb-name">${p.name} ${p.isPlayer ? '(Вы)' : ''}</div>
+        </div>
+        <div class="lb-xp">${p.xp} XP</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function closeLeaderboard() {
+  document.getElementById("leaderboardScreen").classList.remove("active");
 }
 
 // ============ КАЛЕНДАРЬ ============
@@ -469,22 +649,14 @@ function renderCalendar() {
   
   for (let day = 1; day <= daysInMonth; day++) {
     const dateStr = `${year}-${String(month+1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    
-    const dayXp = state.history
-      .filter(h => h.date === dateStr)
-      .reduce((sum, h) => sum + h.xp, 0);
+    const dayXp = state.history.filter(h => h.date === dateStr).reduce((sum, h) => sum + h.xp, 0);
       
     const el = document.createElement("div");
     el.className = "cal-day";
-    
     if (dayXp > 0) el.classList.add("has-xp");
     if (dateStr === todayStr()) el.classList.add("today");
     
-    el.innerHTML = `
-      <div>${day}</div>
-      ${dayXp > 0 ? `<div class="day-xp">+${dayXp}</div>` : ""}
-    `;
-    
+    el.innerHTML = `<div>${day}</div>${dayXp > 0 ? `<div class="day-xp">+${dayXp}</div>` : ""}`;
     grid.appendChild(el);
   }
 }
@@ -492,7 +664,6 @@ function renderCalendar() {
 // ============ КУРСЫ ============
 function renderCourses() {
   renderHeader();
-  
   const list = document.getElementById("courseList");
   list.innerHTML = "";
   for (const [key, c] of Object.entries(COURSES)) {
@@ -563,13 +734,11 @@ function renderCourse() {
     const isNext = i === done;
     const isLocked = i > done;
     const div = document.createElement("div");
-    
     let classes = "lesson";
     if (isDone) classes += " done";
     if (isNext) classes += " next";
     if (isLocked) classes += " locked";
     if (lesson.isBoss) classes += " boss";
-    
     div.className = classes;
     
     let badgeText = isDone ? "✓" : i+1;
@@ -666,7 +835,6 @@ function completeLesson(key, idx, lesson) {
     state.crystals += crystalsEarned;
   }
 
-  // ВЫЗОВ СЧЕТЧИКА СТРИКА
   registerWorkoutDay();
 
   state.history.push({
@@ -705,10 +873,10 @@ function completeLesson(key, idx, lesson) {
   renderHeader();
 }
 
-// ============ ИСПЫТАНИЕ (XP = отжимания * 2) ============
+// ============ ИСПЫТАНИЕ ============
 function startChallenge() {
-  const randomReps = Math.floor(Math.random() * 100) + 1;
-  const earnedXp = randomReps * 2; // Считаем XP: 2 за каждое отжимание
+  const randomReps = Math.floor(Math.random() * 50) + 10;
+  const earnedXp = randomReps * 2; 
   const lesson = { name: "Испытание", reps: randomReps, xp: earnedXp };
 
   const screen = document.getElementById("exerciseScreen");
@@ -742,10 +910,7 @@ function startChallenge() {
 function completeChallenge(lesson) {
   state.xp += lesson.xp;
   state.todayXp += lesson.xp;
-  
-  // ВЫЗОВ СЧЕТЧИКА СТРИКА
   registerWorkoutDay();
-
   state.history.push({
     date: todayStr(), exercise: "Испытание: Отжимания",
     lesson: "-", reps: lesson.reps, xp: lesson.xp
